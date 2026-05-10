@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curso do Tablet — Hardline RP</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f5c842; --navy: #0a0f1e; --navy-card: #111827; --navy-card2: #1a2540;
+    --border: rgba(245,200,66,0.15); --border-dim: rgba(255,255,255,0.06);
+    --text: #e8eaf0; --text-dim: #8fa3c8; --text-muted: #4a5a7a;
+    --green: #22c55e; --red: #ef4444; --blue: #3b82f6; --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); color: var(--text); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+  body::before { content:''; position:fixed; inset:0; background-image: linear-gradient(rgba(245,200,66,0.03) 1px,transparent 1px), linear-gradient(90deg,rgba(245,200,66,0.03) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; z-index:0; }
+
+  /* HERO */
+  .hero { position:relative; z-index:1; padding:60px 0 40px; text-align:center; border-bottom:1px solid var(--border); background:linear-gradient(180deg,rgba(245,200,66,0.04) 0%,transparent 100%); }
+  .hero-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(245,200,66,0.1); border:1px solid rgba(245,200,66,0.3); border-radius:20px; padding:5px 16px; font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:600; color:var(--gold); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:24px; }
+  .hero-badge::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .hero h1 { font-family:'Rajdhani',sans-serif; font-size:clamp(32px,6vw,56px); font-weight:700; color:var(--gold); letter-spacing:2px; text-transform:uppercase; line-height:1.1; margin-bottom:8px; }
+  .hero h1 span { color:var(--text); }
+  .hero-sub { font-size:15px; color:var(--text-dim); max-width:500px; margin:0 auto 32px; font-weight:300; }
+  .hero-stats { display:flex; justify-content:center; gap:32px; flex-wrap:wrap; }
+  .hero-stat { text-align:center; }
+  .hero-stat .num { font-family:'Rajdhani',sans-serif; font-size:28px; font-weight:700; color:var(--gold); }
+  .hero-stat .lbl { font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; }
+
+  /* LAYOUT */
+  .container { max-width:940px; margin:0 auto; padding:0 24px; position:relative; z-index:1; }
+
+  /* PROGRESS */
+  .progress-wrap { padding:24px 0 0; margin-bottom:40px; }
+  .progress-bar-track { height:3px; background:var(--border-dim); border-radius:2px; overflow:hidden; margin-bottom:12px; }
+  .progress-bar-fill { height:100%; background:var(--gold); border-radius:2px; transition:width 0.5s ease; width:0%; }
+  .progress-labels { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+  .prog-label { font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; cursor:pointer; transition:color 0.2s; }
+  .prog-label.done { color:var(--gold); }
+
+  /* SECTION TITLE */
+  .section-title { font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:16px; display:flex; align-items:center; gap:12px; }
+  .section-title::after { content:''; flex:1; height:1px; background:var(--border-dim); }
+
+  /* MODULES */
+  .modules { display:flex; flex-direction:column; gap:12px; margin-bottom:60px; }
+  .module { background:var(--navy-card); border:1px solid var(--border-dim); border-radius:12px; overflow:hidden; transition:border-color 0.25s; animation:fadeIn 0.4s ease both; }
+  .module:nth-child(1){animation-delay:.1s} .module:nth-child(2){animation-delay:.2s} .module:nth-child(3){animation-delay:.3s} .module:nth-child(4){animation-delay:.4s} .module:nth-child(5){animation-delay:.5s} .module:nth-child(6){animation-delay:.6s} .module:nth-child(7){animation-delay:.7s} .module:nth-child(8){animation-delay:.8s}
+  @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .module:hover { border-color:rgba(245,200,66,0.2); }
+  .module.active { border-color:rgba(245,200,66,0.35); }
+  .module-header { display:flex; align-items:center; gap:16px; padding:20px 24px; cursor:pointer; user-select:none; transition:background 0.2s; }
+  .module-header:hover { background:rgba(255,255,255,0.02); }
+  .mod-num { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; flex-shrink:0; border:1px solid; transition:all 0.3s; }
+  .mod-num.gold   { border-color:var(--gold); color:var(--gold); }
+  .mod-num.blue   { border-color:var(--blue); color:var(--blue); }
+  .mod-num.green  { border-color:var(--green); color:var(--green); }
+  .mod-num.red    { border-color:var(--red); color:var(--red); }
+  .mod-num.purple { border-color:#a78bfa; color:#a78bfa; }
+  .mod-num.done   { background:var(--gold); color:var(--navy); border-color:var(--gold); }
+  .mod-info { flex:1; }
+  .mod-info h3 { font-family:'Rajdhani',sans-serif; font-size:18px; font-weight:600; color:var(--text); letter-spacing:0.5px; }
+  .mod-info p { font-size:13px; color:var(--text-muted); margin-top:2px; }
+  .mod-tag { font-size:11px; padding:3px 10px; border-radius:20px; font-weight:500; letter-spacing:0.5px; white-space:nowrap; }
+  .mod-tag.obrig { background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.25); }
+  .mod-tag.base  { background:rgba(59,130,246,0.12); color:#60a5fa; border:1px solid rgba(59,130,246,0.2); }
+  .mod-tag.avang { background:rgba(34,197,94,0.12); color:#4ade80; border:1px solid rgba(34,197,94,0.2); }
+  .mod-tag.chat  { background:rgba(167,139,250,0.12); color:#c4b5fd; border:1px solid rgba(167,139,250,0.2); }
+  .mod-arrow { font-size:20px; color:var(--text-muted); transition:transform 0.25s,color 0.25s; }
+  .module.active .mod-arrow { transform:rotate(180deg); color:var(--gold); }
+  .module-body { max-height:0; overflow:hidden; transition:max-height 0.5s cubic-bezier(0.4,0,0.2,1); }
+  .module-body.open { max-height:5000px; }
+  .module-content { padding:24px; border-top:1px solid var(--border-dim); }
+
+  /* MOCK SCREEN */
+  .mock-screen { background:#070c18; border-radius:10px; border:1px solid rgba(245,200,66,0.2); padding:16px; margin-bottom:20px; font-family:'Rajdhani',sans-serif; }
+  .mock-topbar { display:flex; align-items:center; gap:8px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid rgba(245,200,66,0.1); }
+  .mock-topbar-title { font-size:12px; color:var(--gold); letter-spacing:1.5px; font-weight:600; }
+  .mock-dot { width:7px; height:7px; border-radius:50%; }
+
+  /* ALERTS */
+  .alert { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:8px; margin-bottom:12px; font-size:14px; line-height:1.55; }
+  .alert-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+  .alert.info    { background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.2); color:#93c5fd; }
+  .alert.warn    { background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); color:#fcd34d; }
+  .alert.danger  { background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.2); color:#fca5a5; }
+  .alert.success { background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2); color:#86efac; }
+  .alert.purple  { background:rgba(167,139,250,0.08); border:1px solid rgba(167,139,250,0.2); color:#c4b5fd; }
+  .alert strong { font-weight:600; }
+
+  /* PROSE */
+  .prose { font-size:14px; color:var(--text-dim); line-height:1.7; margin-bottom:14px; }
+  .prose strong { color:var(--text); font-weight:500; }
+
+  /* INFO GRID */
+  .info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-bottom:16px; }
+  .info-card { background:var(--navy-card2); border-radius:8px; padding:14px 16px; border:1px solid var(--border-dim); transition:border-color 0.2s; }
+  .info-card:hover { border-color:rgba(245,200,66,0.2); }
+  .info-card .ic-icon { font-size:22px; margin-bottom:8px; }
+  .info-card .ic-title { font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:600; color:var(--text); }
+  .info-card .ic-desc { font-size:12px; color:var(--text-muted); margin-top:2px; line-height:1.4; }
+  .info-card .ic-val { font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:700; margin-top:4px; }
+
+  /* STEPS FLOW */
+  .steps-flow { display:flex; flex-direction:column; margin-bottom:16px; }
+  .flow-step { display:flex; gap:16px; padding-bottom:20px; position:relative; }
+  .flow-step:not(:last-child)::before { content:''; position:absolute; left:15px; top:32px; bottom:0; width:1px; background:var(--border-dim); }
+  .flow-dot { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; flex-shrink:0; font-family:'Rajdhani',sans-serif; position:relative; z-index:1; }
+  .flow-text h4 { font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:600; color:var(--text); margin-bottom:3px; }
+  .flow-text p { font-size:13px; color:var(--text-muted); margin-top:2px; }
+
+  /* TIPS */
+  .tips-list { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .tip-item { display:flex; gap:12px; align-items:flex-start; padding:12px 14px; background:var(--navy-card2); border-radius:8px; border-left:3px solid var(--gold); font-size:14px; color:var(--text-dim); line-height:1.55; }
+  .tip-icon { color:var(--gold); font-size:16px; flex-shrink:0; margin-top:2px; }
+
+  /* TWO COL */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+
+  /* MOCK CHAT */
+  .mock-chat-header { font-size:10px; color:var(--gold); letter-spacing:1px; font-weight:600; margin-bottom:10px; font-family:'Rajdhani',sans-serif; }
+  .mock-chat-area { min-height:50px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.02); border-radius:6px; margin-bottom:10px; }
+  .mock-chat-area span { font-size:10px; color:var(--text-muted); font-family:'Inter',sans-serif; }
+  .mock-chat-input { display:flex; gap:8px; margin-top:10px; border-top:1px solid rgba(255,255,255,0.04); padding-top:10px; }
+  .mock-input-box { flex:1; background:rgba(255,255,255,0.04); border-radius:5px; padding:7px 10px; font-size:10px; color:var(--text-muted); font-family:'Inter',sans-serif; }
+  .mock-send-btn { background:#1e3a8a; border-radius:5px; padding:7px 10px; font-size:10px; color:#93c5fd; }
+  .mock-hints { display:flex; gap:6px; margin-top:10px; }
+  .mock-hint { flex:1; background:var(--navy-card2); border-radius:6px; padding:8px 10px; }
+  .mock-hint .mh-label { font-size:9px; color:var(--gold); letter-spacing:0.5px; font-weight:600; font-family:'Rajdhani',sans-serif; }
+  .mock-hint .mh-text { font-size:9px; color:var(--text-muted); margin-top:3px; font-family:'Inter',sans-serif; line-height:1.4; }
+
+  /* MOCK MEMBERS TABLE */
+  .mock-table { width:100%; border-collapse:collapse; font-family:'Inter',sans-serif; font-size:10px; }
+  .mock-table th { color:var(--text-muted); font-weight:500; text-align:left; padding:6px 8px; border-bottom:1px solid rgba(255,255,255,0.05); letter-spacing:0.5px; }
+  .mock-table td { padding:7px 8px; border-bottom:1px solid rgba(255,255,255,0.03); color:var(--text-dim); vertical-align:middle; }
+  .cargo-badge { display:inline-block; background:rgba(59,130,246,0.15); color:#60a5fa; border-radius:20px; padding:2px 8px; font-size:9px; white-space:nowrap; }
+  .status-on  { display:inline-block; background:rgba(34,197,94,0.15); color:#4ade80; border-radius:20px; padding:2px 8px; font-size:9px; }
+  .status-off { display:inline-block; background:rgba(255,255,255,0.06); color:var(--text-muted); border-radius:20px; padding:2px 8px; font-size:9px; }
+  .hours-cell { color:var(--gold); font-weight:600; }
+
+  /* MOCK BOLETINS */
+  .mock-bol-header { display:grid; grid-template-columns:28px 1fr 100px 70px; gap:4px; font-size:9px; color:var(--text-muted); padding:4px 0 6px; border-bottom:1px solid rgba(255,255,255,0.05); font-family:'Inter',sans-serif; letter-spacing:0.5px; }
+  .mock-bol-row { display:grid; grid-template-columns:28px 1fr 100px 70px; gap:4px; align-items:center; padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:10px; font-family:'Inter',sans-serif; }
+  .mock-bol-id { color:var(--text-muted); }
+  .mock-bol-name { color:var(--text); font-weight:500; }
+  .mock-bol-sub { color:var(--text-muted); font-size:9px; display:block; margin-top:1px; }
+  .mock-bol-date { color:var(--text-muted); }
+  .mock-bol-actions { display:flex; gap:4px; }
+  .mock-btn { border-radius:4px; padding:3px 6px; font-size:10px; }
+  .mock-btn.view { background:rgba(59,130,246,0.2); color:#60a5fa; }
+  .mock-btn.edit { background:rgba(245,200,66,0.2); color:var(--gold); }
+  .mock-btn.del  { background:rgba(239,68,68,0.2); color:#f87171; }
+
+  /* BOLETIM EXAMPLE */
+  .bol-example { background:#070c18; border:1px solid rgba(34,197,94,0.25); border-radius:10px; padding:18px; margin-top:12px; }
+  .bol-example-title { font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; color:#4ade80; letter-spacing:1px; margin-bottom:16px; }
+  .bol-field { margin-bottom:12px; }
+  .bol-field-label { font-size:11px; color:var(--text-muted); font-weight:500; letter-spacing:0.5px; margin-bottom:4px; }
+  .bol-field-value { font-size:13px; color:var(--text); line-height:1.6; }
+  .bol-tag { display:inline-block; background:rgba(59,130,246,0.15); color:#60a5fa; border-radius:4px; padding:2px 8px; font-size:11px; margin-right:4px; }
+  .bol-relato { background:rgba(255,255,255,0.03); border-radius:6px; padding:12px; border:1px solid rgba(255,255,255,0.05); font-size:13px; color:var(--text); line-height:1.75; }
+  .bol-sig { font-size:12px; color:var(--text-muted); margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.05); }
+
+  /* PHOTO RULES */
+  .photo-rules { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .photo-card { border-radius:8px; padding:14px 16px; }
+  .photo-card.ok  { background:rgba(34,197,94,0.06); border:1px solid rgba(34,197,94,0.2); }
+  .photo-card.nok { background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.2); }
+  .photo-card-title { font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; margin-bottom:8px; }
+  .photo-card.ok  .photo-card-title { color:#4ade80; }
+  .photo-card.nok .photo-card-title { color:#f87171; }
+  .photo-card ul { padding-left:14px; }
+  .photo-card ul li { font-size:13px; color:var(--text-dim); margin-bottom:4px; line-height:1.4; }
+
+  /* FOOTER */
+  .footer { text-align:center; padding:40px 24px 60px; border-top:1px solid var(--border-dim); position:relative; z-index:1; }
+  .footer-logo { font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:700; color:var(--gold); letter-spacing:2px; margin-bottom:6px; }
+  .footer p { font-size:13px; color:var(--text-muted); }
+
+  ::-webkit-scrollbar{width:6px} ::-webkit-scrollbar-track{background:var(--navy)} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+  @media(max-width:600px){
+    .module-header{padding:14px 16px} .module-content{padding:14px 16px 16px}
+    .info-grid{grid-template-columns:1fr 1fr} .photo-rules{grid-template-columns:1fr}
+    .two-col{grid-template-columns:1fr} .mock-hints{flex-direction:column}
+    .hero-stats{gap:20px} .mock-bol-header,.mock-bol-row{grid-template-columns:28px 1fr 80px}
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">Hardline RP v1.0 &nbsp;·&nbsp; Curso Oficial</div>
+    <h1>Curso do <span>Tablet</span></h1>
+    <p class="hero-sub">Aprenda a usar todas as ferramentas do tablet da Polícia Militar do Hardline RP de forma rápida e profissional.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">11</div><div class="lbl">Módulos</div></div>
+      <div class="hero-stat"><div class="num">10</div><div class="lbl">Abas do Tablet</div></div>
+      <div class="hero-stat"><div class="num">1</div><div class="lbl">Regra Obrigatória</div></div>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+
+  <div class="progress-wrap">
+    <div class="progress-bar-track"><div class="progress-bar-fill" id="progFill"></div></div>
+    <div class="progress-labels">
+      <span class="prog-label" id="pl0" onclick="openModule(0)">Dashboard</span>
+      <span class="prog-label" id="pl1" onclick="openModule(1)">Em Serviço</span>
+      <span class="prog-label" id="pl2" onclick="openModule(2)">Chat Depto</span>
+      <span class="prog-label" id="pl3" onclick="openModule(3)">Membros</span>
+      <span class="prog-label" id="pl4" onclick="openModule(4)">Boletins</span>
+      <span class="prog-label" id="pl5" onclick="openModule(5)">Apreensões</span>
+      <span class="prog-label" id="pl6" onclick="openModule(6)">Multas</span>
+      <span class="prog-label" id="pl7" onclick="openModule(7)">Consultas</span>
+      <span class="prog-label" id="pl8" onclick="openModule(8)">Cód. Penal</span>
+      <span class="prog-label" id="pl9" onclick="openModule(9)">Veículos</span>
+      <span class="prog-label" id="pl10" onclick="openModule(10)">Área Verm.</span>
+    </div>
+  </div>
+
+  <div class="section-title">Módulos do Curso</div>
+  <div class="modules">
+
+    <!-- ══ 1 — DASHBOARD ══ -->
+    <div class="module" id="mod0">
+      <div class="module-header" onclick="toggleMod(0)">
+        <div class="mod-num gold" id="num0">1</div>
+        <div class="mod-info"><h3>Tela Inicial — o Dashboard</h3><p>Entendendo os painéis e estatísticas em tempo real</p></div>
+        <span class="mod-tag base">Base</span>
+        <span class="mod-arrow" id="arr0">&#8964;</span>
+      </div>
+      <div class="module-body" id="body0">
+        <div class="module-content">
+          <div class="mock-screen">
+            <div class="mock-topbar"><div class="mock-dot" style="background:#f5c842"></div><div class="mock-dot" style="background:#2a3a5e"></div><span class="mock-topbar-title">HARDLINE POLICE DEPARTMENT — DASHBOARD</span></div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+              <div style="background:#1a2540;border-radius:6px;padding:10px;"><div style="font-size:15px;font-weight:700;color:#60a5fa;font-family:'Rajdhani',sans-serif;">12/76</div><div style="font-size:9px;color:#4a5a7a;margin-top:2px;">Oficiais em serviço</div></div>
+              <div style="background:#1a2540;border-radius:6px;padding:10px;"><div style="font-size:15px;font-weight:700;color:#f87171;font-family:'Rajdhani',sans-serif;">16</div><div style="font-size:9px;color:#4a5a7a;margin-top:2px;">Prisões hoje</div></div>
+              <div style="background:#1a2540;border-radius:6px;padding:10px;"><div style="font-size:15px;font-weight:700;color:#4ade80;font-family:'Rajdhani',sans-serif;">19</div><div style="font-size:9px;color:#4a5a7a;margin-top:2px;">Boletins hoje</div></div>
+              <div style="background:#1a2540;border-radius:6px;padding:10px;"><div style="font-size:15px;font-weight:700;color:#f5c842;font-family:'Rajdhani',sans-serif;">1</div><div style="font-size:9px;color:#4a5a7a;margin-top:2px;">Veículos apreendidos</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:70px 1fr;gap:8px;">
+              <div style="background:#111827;border-radius:6px;padding:8px 6px;">
+                <div style="font-size:9px;color:#f5c842;background:rgba(245,200,66,0.1);padding:3px 5px;border-radius:3px;margin-bottom:2px;font-family:'Inter',sans-serif;">Dashboard</div>
+                <div style="font-size:9px;color:#4a5a7a;padding:3px 5px;margin-bottom:2px;font-family:'Inter',sans-serif;">Chat Depto</div>
+                <div style="font-size:9px;color:#4a5a7a;padding:3px 5px;margin-bottom:2px;font-family:'Inter',sans-serif;">Membros</div>
+                <div style="font-size:9px;color:#4a5a7a;padding:3px 5px;margin-bottom:2px;font-family:'Inter',sans-serif;">Boletins</div>
+                <div style="font-size:9px;color:#4a5a7a;padding:3px 5px;font-family:'Inter',sans-serif;">Apreensões</div>
+              </div>
+              <div style="background:#111827;border-radius:6px;display:flex;align-items:center;justify-content:center;"><span style="font-size:10px;color:#4a5a7a;font-family:'Inter',sans-serif;">Estatísticas semanais / Avisos</span></div>
+            </div>
+          </div>
+          <p class="prose">Ao abrir o tablet, você verá o <strong>Dashboard</strong> — a tela principal do departamento. Ela mostra um resumo em tempo real de tudo que acontece no turno.</p>
+          <div class="info-grid">
+            <div class="info-card"><div class="ic-icon">👥</div><div class="ic-title">Oficiais em Serviço</div><div class="ic-val" style="color:#60a5fa">12 / 76</div><div class="ic-desc">Ativos agora / Total cadastrado</div></div>
+            <div class="info-card"><div class="ic-icon">🔒</div><div class="ic-title">Prisões Hoje</div><div class="ic-val" style="color:#f87171">16</div><div class="ic-desc">Total acumulado no dia</div></div>
+            <div class="info-card"><div class="ic-icon">📋</div><div class="ic-title">Boletins Hoje</div><div class="ic-val" style="color:#4ade80">19</div><div class="ic-desc">Ocorrências registradas</div></div>
+            <div class="info-card"><div class="ic-icon">🚗</div><div class="ic-title">Veículos Apreendidos</div><div class="ic-val" style="color:#f5c842">1</div><div class="ic-desc">Total do período</div></div>
+          </div>
+          <div class="alert info"><span class="alert-icon">ℹ️</span><div>O formato <strong>12/76</strong> significa <strong>12 oficiais ativos agora</strong> de um total de <strong>76 cadastrados</strong>. Abaixo dos cards: 📈 Estatísticas Semanais e 📢 Avisos e Anúncios (em breve).</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 2 — EM SERVIÇO ══ -->
+    <div class="module" id="mod1">
+      <div class="module-header" onclick="toggleMod(1)">
+        <div class="mod-num red" id="num1">2</div>
+        <div class="mod-info"><h3>Entrar e Sair de Serviço</h3><p>O procedimento obrigatório para contabilizar suas horas</p></div>
+        <span class="mod-tag obrig">Obrigatório</span>
+        <span class="mod-arrow" id="arr1">&#8964;</span>
+      </div>
+      <div class="module-body" id="body1">
+        <div class="module-content">
+          <div class="alert danger"><span class="alert-icon">⚠️</span><div><strong>Regra obrigatória:</strong> Sempre que entrar no servidor, você deve <strong>sair e entrar novamente em serviço</strong>. Sem isso, suas horas não serão contabilizadas.</div></div>
+          <p class="prose" style="margin-top:14px;">No canto superior esquerdo do tablet fica o botão <strong>"Em Serviço"</strong>. Ele registra o início e fim do turno — é a peça mais importante para sua progressão.</p>
+          <div class="steps-flow">
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(34,197,94,0.15);border:1px solid #22c55e;color:#4ade80">1</div><div class="flow-text"><h4>Entrou no servidor</h4><p>Abra o tablet → clique em <strong style="color:#4ade80">"Entrar em Serviço"</strong></p></div></div>
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(59,130,246,0.15);border:1px solid #3b82f6;color:#60a5fa">2</div><div class="flow-text"><h4>Durante o turno</h4><p>Realize boletins, apreensões, consultas normalmente</p></div></div>
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#f87171">3</div><div class="flow-text"><h4>Vai sair do servidor</h4><p>Clique em <strong style="color:#f87171">"Sair de Serviço"</strong> antes de deslogar</p></div></div>
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(245,200,66,0.15);border:1px solid #f5c842;color:#f5c842">4</div><div class="flow-text"><h4>Voltou ao servidor</h4><p>Repita sempre — sair e entrar novamente é obrigatório a cada acesso</p></div></div>
+          </div>
+          <div class="alert warn"><span class="alert-icon">🕐</span><div>Horas não contabilizadas afetam sua <strong>progressão de patente</strong> e <strong>avaliações mensais</strong>. Nunca pule esse procedimento.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 3 — CHAT DEPTO ══ -->
+    <div class="module" id="mod2">
+      <div class="module-header" onclick="toggleMod(2)">
+        <div class="mod-num purple" id="num2">3</div>
+        <div class="mod-info"><h3>Chat do Departamento</h3><p>Comunicação interna em tempo real — apenas na sessão atual</p></div>
+        <span class="mod-tag chat">Comunicação</span>
+        <span class="mod-arrow" id="arr2">&#8964;</span>
+      </div>
+      <div class="module-body" id="body2">
+        <div class="module-content">
+          <div class="mock-screen">
+            <div class="mock-topbar"><div class="mock-dot" style="background:#a78bfa"></div><div class="mock-dot" style="background:#2a3a5e"></div><span class="mock-topbar-title">CHAT DO DEPARTAMENTO &nbsp;·&nbsp; <span style="color:#4ade80;font-size:10px;">● LIVE SECURE</span></span></div>
+            <div class="mock-chat-header">COMUNICAÇÃO EM TEMPO REAL · APENAS SESSÃO</div>
+            <div class="mock-chat-area"><span>As mensagens dos oficiais aparecem aqui durante o turno</span></div>
+            <div class="mock-chat-input"><div class="mock-input-box">Digite sua rádio mensagem...</div><div class="mock-send-btn">Enviar ➤</div></div>
+            <div class="mock-hints">
+              <div class="mock-hint"><div class="mh-label">DICA 01</div><div class="mh-text">Use o chat para coordenar perseguições sem poluir o rádio.</div></div>
+              <div class="mock-hint"><div class="mh-label">DICA 02</div><div class="mh-text">Mensagens são apagadas a cada reinicialização da cidade.</div></div>
+              <div class="mock-hint"><div class="mh-label">DICA 03</div><div class="mh-text">Seu cargo e nome são anexados automaticamente.</div></div>
+            </div>
+          </div>
+
+          <p class="prose">O <strong>Chat do Departamento</strong> é o canal de comunicação interno entre todos os oficiais em serviço. Funciona como uma rádio digital — segura e visível apenas para a PM.</p>
+
+          <div class="info-grid">
+            <div class="info-card"><div class="ic-icon">📡</div><div class="ic-title">Tempo Real</div><div class="ic-desc">Mensagens aparecem instantaneamente para todos os oficiais em serviço no momento</div></div>
+            <div class="info-card"><div class="ic-icon">🔒</div><div class="ic-title">Live Secure</div><div class="ic-desc">Canal criptografado — apenas membros da corporação têm acesso às mensagens</div></div>
+            <div class="info-card"><div class="ic-icon">🗑️</div><div class="ic-title">Apenas Sessão</div><div class="ic-desc">As mensagens são apagadas automaticamente a cada reinicialização do servidor</div></div>
+            <div class="info-card"><div class="ic-icon">🪪</div><div class="ic-title">Auto-identificação</div><div class="ic-desc">Seu cargo e nome são adicionados automaticamente em cada mensagem enviada</div></div>
+          </div>
+
+          <div class="alert purple"><span class="alert-icon">📻</span><div><strong>Como usar:</strong> Digite no campo inferior e clique enviar. Use para coordenar ações em campo, avisar sobre perseguições ativas, pedir backup e passar informações operacionais sem poluir o rádio.</div></div>
+
+          <div class="tips-list" style="margin-top:12px;">
+            <div class="tip-item"><span class="tip-icon">✅</span><span>Use para coordenar perseguições, solicitar backup e passar informações táticas durante abordagens</span></div>
+            <div class="tip-item"><span class="tip-icon">✅</span><span>Comunique prisões realizadas e atualize a equipe sobre o andamento das ocorrências em campo</span></div>
+            <div class="tip-item"><span class="tip-icon">⚠️</span><span>Não use para assuntos pessoais — o canal é monitorado pelo alto comando da corporação</span></div>
+            <div class="tip-item"><span class="tip-icon">⚠️</span><span>Informações importantes devem ser registradas em boletim — o chat é apagado ao reiniciar o servidor</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 4 — MEMBROS ══ -->
+    <div class="module" id="mod3">
+      <div class="module-header" onclick="toggleMod(3)">
+        <div class="mod-num blue" id="num3">4</div>
+        <div class="mod-info"><h3>Gerenciamento de Membros</h3><p>Conheça sua equipe, cargos, horas e status</p></div>
+        <span class="mod-tag base">Guia</span>
+        <span class="mod-arrow" id="arr3">&#8964;</span>
+      </div>
+      <div class="module-body" id="body3">
+        <div class="module-content">
+          <div class="mock-screen">
+            <div class="mock-topbar"><div class="mock-dot" style="background:#3b82f6"></div><div class="mock-dot" style="background:#2a3a5e"></div><span class="mock-topbar-title">GERENCIAMENTO DE MEMBROS</span></div>
+            <table class="mock-table">
+              <thead><tr><th>NOME</th><th>CARGO</th><th>TELEFONE</th><th>HORAS MÊS</th><th>STATUS</th></tr></thead>
+              <tbody>
+                <tr><td><div>Patrick Alves Senna</div><div style="font-size:9px;color:#4a5a7a">ID: FUCI74R8</div></td><td><span class="cargo-badge">Comando Geral</span></td><td>2059936823</td><td class="hours-cell">⏱ 20h 13m</td><td><span class="status-on">Online</span></td></tr>
+                <tr><td><div>Pegasus Reborn</div><div style="font-size:9px;color:#4a5a7a">ID: S98623K4</div></td><td><span class="cargo-badge">2º Sargento</span></td><td>6024731753</td><td class="hours-cell">⏱ 29h 17m</td><td><span class="status-on">Online</span></td></tr>
+                <tr><td><div>Erik Blair</div><div style="font-size:9px;color:#4a5a7a">ID: H4AAO018</div></td><td><span class="cargo-badge">Cabo</span></td><td>6029164568</td><td class="hours-cell">⏱ 35h 42m</td><td><span class="status-on">Online</span></td></tr>
+                <tr><td><div>Hank Alves Dylines</div><div style="font-size:9px;color:#4a5a7a">ID: I3QS1U33</div></td><td><span class="cargo-badge">SubTenente</span></td><td>6020526832</td><td class="hours-cell">⏱ 5h 23m</td><td><span class="status-off">Offline</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="prose">A aba <strong>Membros</strong> exibe todos os policiais cadastrados na corporação. Cada coluna traz uma informação importante sobre o oficial:</p>
+
+          <div class="info-grid">
+            <div class="info-card"><div class="ic-icon">🪪</div><div class="ic-title">Nome e ID</div><div class="ic-desc">Seu nome de personagem e identificador único (ex: FUCI74R8) dentro do sistema do departamento</div></div>
+            <div class="info-card"><div class="ic-icon">⭐</div><div class="ic-title">Cargo / Patente</div><div class="ic-desc">A patente atual que você ocupa — Cabo, Sargento, Tenente, SubTenente, Comando Geral...</div></div>
+            <div class="info-card"><div class="ic-icon">📞</div><div class="ic-title">Número de Contato</div><div class="ic-desc">Telefone in-game para contato direto com qualquer oficial em assuntos operacionais ou pessoais</div></div>
+            <div class="info-card"><div class="ic-icon">⏱️</div><div class="ic-title">Horas do Mês</div><div class="ic-desc">Total de horas registradas no mês — contabilizadas pelo sistema de entrada e saída de serviço</div></div>
+            <div class="info-card"><div class="ic-icon">🟢</div><div class="ic-title">Status Atual</div><div class="ic-desc"><strong style="color:#4ade80">Online</strong> = ativo no servidor agora &nbsp;|&nbsp; <strong style="color:#8fa3c8">Offline</strong> = deslogado ou dormindo</div></div>
+          </div>
+
+          <div class="alert warn"><span class="alert-icon">⏱️</span><div><strong>Por que as horas importam tanto?</strong> A coluna "Horas do Mês" registra sua dedicação à corporação e é usada nas <strong>avaliações de patente e promoções</strong>. Por isso seguir a regra de <strong>sair e entrar em serviço sempre que acordar (logar)</strong> é fundamental — sem o procedimento, o tempo não é contabilizado e você perde horas reais de jogo.</div></div>
+
+          <div class="alert info" style="margin-top:8px;"><span class="alert-icon">📞</span><div>Use o número de contato para comunicação direta in-game com membros específicos quando precisar resolver assuntos fora do chat do departamento.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 5 — BOLETINS ══ -->
+    <div class="module" id="mod4">
+      <div class="module-header" onclick="toggleMod(4)">
+        <div class="mod-num green" id="num4">5</div>
+        <div class="mod-info"><h3>Boletins de Ocorrência</h3><p>Como visualizar, registrar e preencher boletins corretamente</p></div>
+        <span class="mod-tag avang">Operacional</span>
+        <span class="mod-arrow" id="arr4">&#8964;</span>
+      </div>
+      <div class="module-body" id="body4">
+        <div class="module-content">
+
+          <!-- Mock list -->
+          <div class="mock-screen">
+            <div class="mock-topbar"><div class="mock-dot" style="background:#4ade80"></div><div class="mock-dot" style="background:#2a3a5e"></div><span class="mock-topbar-title">BOLETINS DE OCORRÊNCIA</span><span style="margin-left:auto;background:#1e3a8a;color:#60a5fa;font-size:9px;padding:3px 8px;border-radius:4px;font-family:'Inter',sans-serif;">+ Novo Boletim</span></div>
+            <div class="mock-bol-header"><span>ID</span><span>TÍTULO / RELATO</span><span>DATA E HORA</span><span style="text-align:right">AÇÕES</span></div>
+            <div class="mock-bol-row"><span class="mock-bol-id">#27</span><span class="mock-bol-name">Ryan Piloto Raikkonen<span class="mock-bol-sub">🔷 1º Batalhão de Polícia — Relato...</span></span><span class="mock-bol-date">09/05/2026 20:37</span><span class="mock-bol-actions"><span class="mock-btn view">👁</span><span class="mock-btn edit">✏️</span><span class="mock-btn del">🗑</span></span></div>
+            <div class="mock-bol-row"><span class="mock-bol-id">#23</span><span class="mock-bol-name">Carlito Nobreak Reborn<span class="mock-bol-sub">RELATO: Após a polícia receber uma denúncia...</span></span><span class="mock-bol-date">07/05/2026 15:04</span><span class="mock-bol-actions"><span class="mock-btn view">👁</span><span class="mock-btn edit">✏️</span><span class="mock-btn del">🗑</span></span></div>
+            <div class="mock-bol-row"><span class="mock-bol-id">#20</span><span class="mock-bol-name">Manel Namaste<span class="mock-bol-sub">Veículo encontrado abandonado em local...</span></span><span class="mock-bol-date">05/05/2026 22:24</span><span class="mock-bol-actions"><span class="mock-btn view">👁</span><span class="mock-btn edit">✏️</span><span class="mock-btn del">🗑</span></span></div>
+          </div>
+
+          <p class="prose"><strong>O que cada coluna da lista significa:</strong></p>
+          <div class="info-grid">
+            <div class="info-card"><div class="ic-icon">🔢</div><div class="ic-title">ID do Boletim</div><div class="ic-desc">Número sequencial único (ex: #27) — identifica oficialmente cada registro</div></div>
+            <div class="info-card"><div class="ic-icon">📝</div><div class="ic-title">Título</div><div class="ic-desc">Nome do oficial que abriu o boletim, seguido do trecho inicial do relato</div></div>
+            <div class="info-card"><div class="ic-icon">📅</div><div class="ic-title">Data e Hora</div><div class="ic-desc">Momento exato em que o boletim foi registrado no sistema</div></div>
+            <div class="info-card"><div class="ic-icon">🔍</div><div class="ic-title">Suspeito</div><div class="ic-desc">Nome do indivíduo detido ou envolvido na ocorrência</div></div>
+          </div>
+
+          <p class="prose"><strong>O que você pode fazer com cada boletim (ícones à direita):</strong></p>
+          <div class="two-col">
+            <div class="info-card" style="border-left:3px solid #60a5fa;"><div class="ic-icon">👁️</div><div class="ic-title" style="color:#60a5fa;">Visualizar</div><div class="ic-desc">Abre os detalhes completos — pessoas envolvidas, oficiais, relato e data</div></div>
+            <div class="info-card" style="border-left:3px solid var(--gold);"><div class="ic-icon">✏️</div><div class="ic-title" style="color:var(--gold);">Editar</div><div class="ic-desc">Permite corrigir ou complementar informações do boletim após a criação</div></div>
+          </div>
+          <div class="alert danger"><span class="alert-icon">🗑️</span><div><strong>Exclusão de Boletim:</strong> O botão vermelho existe, mas <strong>nenhum oficial pode excluir boletins</strong>. Essa ação é restrita exclusivamente ao <strong>Alto Comando</strong>. Não tente deletar registros sem autorização direta da chefia.</div></div>
+
+          <!-- CRIAR BOLETIM -->
+          <div class="section-title" style="margin-top:20px;">Como criar um novo boletim</div>
+          <p class="prose">Clique no botão <strong>"+ Novo Boletim"</strong> no canto superior direito. Sempre que for apreender um indivíduo, o boletim deve ser feito. Preencha cada campo na ordem:</p>
+
+          <div class="steps-flow">
+            <div class="flow-step">
+              <div class="flow-dot" style="background:rgba(59,130,246,0.15);border:1px solid #3b82f6;color:#60a5fa">1</div>
+              <div class="flow-text"><h4>Buscar Envolvidos (ID ou Nome)</h4><p>Pesquise e selecione o <strong>suspeito ou envolvido</strong> na ocorrência pelo ID ou nome do personagem no sistema</p></div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:rgba(59,130,246,0.15);border:1px solid #3b82f6;color:#60a5fa">2</div>
+              <div class="flow-text"><h4>Buscar Oficiais Envolvidos</h4><p>Adicione <strong>todos os oficiais que participaram da ação</strong> — você e qualquer outro policial que atuou na ocorrência</p></div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:rgba(245,200,66,0.15);border:1px solid #f5c842;color:#f5c842">3</div>
+              <div class="flow-text">
+                <h4>Imagens — Obrigatório (máx. 5)</h4>
+                <p>Você deve anexar <strong>no mínimo 2 fotos</strong> obrigatórias:</p>
+                <p style="margin-top:6px;">📸 <strong>Foto 1:</strong> Mochila aberta com os itens ilegais apreendidos visíveis</p>
+                <p style="margin-top:4px;">📸 <strong>Foto 2:</strong> Rosto do suspeito (regras rigorosas — veja abaixo)</p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:rgba(34,197,94,0.15);border:1px solid #22c55e;color:#4ade80">4</div>
+              <div class="flow-text"><h4>Descrição da Ocorrência</h4><p>Escreva o relato completo: o que aconteceu, como foi a abordagem, o que foi encontrado e o desfecho (prisão, condução à DP, etc.). Seja detalhado e cronológico.</p></div>
+            </div>
+          </div>
+
+          <!-- REGRAS FOTO -->
+          <div class="section-title">Regras obrigatórias para a foto do suspeito</div>
+          <div class="photo-rules">
+            <div class="photo-card ok">
+              <div class="photo-card-title">✅ Permitido</div>
+              <ul>
+                <li>Rosto completamente visível</li>
+                <li>Óculos de grau (lentes corretivas)</li>
+                <li>Iluminação adequada e imagem nítida</li>
+              </ul>
+            </div>
+            <div class="photo-card nok">
+              <div class="photo-card-title">❌ Proibido</div>
+              <ul>
+                <li>Máscara de qualquer tipo</li>
+                <li>Óculos escuros / de sol</li>
+                <li>Chapéu, boné ou touca</li>
+                <li>Qualquer item que oculte o rosto</li>
+              </ul>
+            </div>
+          </div>
+          <div class="alert warn"><span class="alert-icon">📸</span><div>Se o suspeito estiver com máscara, óculos escuros ou chapéu, <strong>instrua-o a remover o item</strong> antes de fotografar. A identificação correta é obrigatória para a validade jurídica do boletim.</div></div>
+
+          <!-- EXEMPLO CORRETO -->
+          <div class="section-title" style="margin-top:20px;">Exemplo de boletim correto — use como referência</div>
+          <p class="prose">A seguir, um boletim real preenchido corretamente. Observe a estrutura, o nível de detalhe do relato e a assinatura ao final:</p>
+
+          <div class="bol-example">
+            <div class="bol-example-title">✅ Boletim #23 — Modelo Correto</div>
+            <div class="bol-field"><div class="bol-field-label">PESSOAS ENVOLVIDAS</div><div class="bol-field-value"><span class="bol-tag">Carlito Nobreak Reborn (T08OK6AB)</span></div></div>
+            <div class="bol-field"><div class="bol-field-label">OFICIAIS ENVOLVIDOS</div><div class="bol-field-value">Pegasus Reborn &nbsp;·&nbsp; Lett Sant</div></div>
+            <div class="bol-field"><div class="bol-field-label">DATA E HORA</div><div class="bol-field-value">07/05/2026 — 15:04</div></div>
+            <div class="bol-field"><div class="bol-field-label">AUTOR DO BOLETIM</div><div class="bol-field-value">Carlito Nobreak Reborn</div></div>
+            <div class="bol-field">
+              <div class="bol-field-label">DESCRIÇÃO DA OCORRÊNCIA</div>
+              <div class="bol-relato">RELATO: Após a polícia receber uma denúncia de corrida ilegal pela região da Vinewood Boulevard, chegando ao local tivemos visual de um R35 na coloração ROXO. O mesmo acabou empreendendo fuga. Foi iniciado acompanhamento e após 20 minutos o suspeito acabou batendo e ficando inoperante na região do Central. O mesmo foi algemado e conduzido até a DP para ser realizado o procedimento de prisão.</div>
+            </div>
+            <div class="bol-sig">Oficial &nbsp;–&nbsp; Cb. Carlito Nobreak Reborn</div>
+          </div>
+
+          <div class="alert success" style="margin-top:14px;"><span class="alert-icon">⭐</span><div>Um boletim correto contém: <strong>todos os envolvidos identificados</strong>, <strong>relato claro e cronológico</strong>, <strong>mínimo 2 fotos válidas</strong> e a <strong>assinatura do oficial</strong> ao final. Qualidade sempre!</div></div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /modules — NEW MODULES BELOW -->
+
+    <!-- ══ 6 — APREENSÕES E PRISÕES ══ -->
+    <div class="module" id="mod5">
+      <div class="module-header" onclick="toggleMod(5)">
+        <div class="mod-num red" id="num5">6</div>
+        <div class="mod-info"><h3>Apreensões e Prisões</h3><p>Como processar a prisão de um indivíduo após o boletim</p></div>
+        <span class="mod-tag obrig">Operacional</span>
+        <span class="mod-arrow" id="arr5">&#8964;</span>
+      </div>
+      <div class="module-body" id="body5">
+        <div class="module-content">
+
+          <!-- Mock screen -->
+          <div class="mock-screen">
+            <div class="mock-topbar"><div class="mock-dot" style="background:#ef4444"></div><div class="mock-dot" style="background:#2a3a5e"></div><span class="mock-topbar-title">APREENSÕES E PRISÕES</span></div>
+            <div style="color:#f5c842;font-size:10px;font-weight:600;margin-bottom:10px;letter-spacing:0.5px;font-family:'Rajdhani',sans-serif;">⚠ PRESOS EM TEMPO REAL (ITENS RETIDOS)</div>
+            <div style="background:#1a2540;border-radius:6px;padding:10px 12px;margin-bottom:12px;border:1px solid rgba(255,255,255,0.05);">
+              <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:11px;color:var(--text);font-weight:600;font-family:'Inter',sans-serif;">Hank Alves Dylines</span><span style="font-size:9px;color:var(--text-muted);font-family:'Inter',sans-serif;">I3QS1U33</span></div>
+              <div style="font-size:9px;color:var(--text-muted);margin-top:4px;font-family:'Inter',sans-serif;">2x Spike Strip, 1x Algemas, 1x Cinto de Segurança de Corrida</div>
+            </div>
+            <div style="font-size:11px;color:var(--text);font-weight:600;margin-bottom:8px;font-family:'Rajdhani',sans-serif;">BOLETINS DISPONÍVEIS</div>
+            <div style="display:grid;grid-template-columns:28px 1fr 90px 70px;gap:4px;font-size:9px;color:var(--text-muted);padding:4px 0 6px;border-bottom:1px solid rgba(255,255,255,0.05);font-family:'Inter',sans-serif;">
+              <span>ID</span><span>SUSPEITO</span><span>DATA</span><span style="text-align:right">AÇÃO</span>
+            </div>
+            <div style="display:grid;grid-template-columns:28px 1fr 90px 70px;gap:4px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-size:10px;font-family:'Inter',sans-serif;">
+              <span style="color:var(--text-muted)">#27</span><span style="color:var(--text);font-weight:500">Ryan Piloto Raikkonen</span><span style="color:var(--text-muted)">09/05 20:37</span><span style="text-align:right"><span style="background:#7f1d1d;color:#f87171;border-radius:4px;padding:3px 7px;font-size:9px;">⚓ Prender</span></span>
+            </div>
+            <div style="display:grid;grid-template-columns:28px 1fr 90px 70px;gap:4px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-size:10px;font-family:'Inter',sans-serif;">
+              <span style="color:var(--text-muted)">#23</span><span style="color:var(--text);font-weight:500">Carlito Nobreak Reborn</span><span style="color:var(--text-muted)">07/05 15:04</span><span style="text-align:right"><span style="background:#7f1d1d;color:#f87171;border-radius:4px;padding:3px 7px;font-size:9px;">⚓ Prender</span></span>
+            </div>
+          </div>
+
+          <p class="prose">Após o boletim ser feito e o indivíduo ser encaminhado à DP, acesse a aba <strong>Apreensões</strong>. Ela exibe duas seções:</p>
+
+          <div class="info-grid">
+            <div class="info-card"><div class="ic-icon">🔴</div><div class="ic-title">Presos em Tempo Real</div><div class="ic-desc">Mostra quem está preso no momento com os itens retidos já registrados — atualiza em tempo real</div></div>
+            <div class="info-card"><div class="ic-icon">📋</div><div class="ic-title">Boletins Disponíveis</div><div class="ic-desc">Lista dos boletins com ID, suspeito, data/hora da ocorrência e o botão para processar a prisão</div></div>
+          </div>
+
+          <div class="section-title">Como processar a prisão</div>
+
+          <p class="prose">Clique no botão <strong style="color:#f87171">Prender</strong> ao lado do boletim correspondente. Uma nova tela abrirá com todos os detalhes:</p>
+
+          <!-- Mock processar prisão -->
+          <div class="mock-screen">
+            <div class="mock-topbar"><div class="mock-dot" style="background:#f5c842"></div><span class="mock-topbar-title">PROCESSAR PRISÃO</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+              <div style="background:#1a2540;border-radius:6px;padding:10px;">
+                <div style="font-size:9px;color:#60a5fa;font-weight:600;letter-spacing:0.5px;margin-bottom:6px;font-family:'Rajdhani',sans-serif;">BOLETIM RELACIONADO</div>
+                <div style="font-size:14px;font-weight:700;color:var(--gold);font-family:'Rajdhani',sans-serif;">#29</div>
+                <div style="font-size:9px;color:var(--text-muted);margin-top:2px;font-family:'Inter',sans-serif;">09/05/2026 23:14</div>
+                <div style="font-size:9px;color:var(--text-muted);margin-top:6px;font-family:'Inter',sans-serif;">PESSOAS ENVOLVIDAS:</div>
+                <div style="background:rgba(59,130,246,0.15);border-radius:4px;padding:5px 8px;margin-top:4px;font-size:9px;color:#60a5fa;font-family:'Inter',sans-serif;">✓ Luan Veloso Fujiwara — FA040258</div>
+              </div>
+              <div style="background:#1a2540;border-radius:6px;padding:10px;">
+                <div style="font-size:9px;color:#f87171;font-weight:600;letter-spacing:0.5px;margin-bottom:6px;font-family:'Rajdhani',sans-serif;">⚠ ITENS APREENDIDOS:</div>
+                <div style="background:rgba(255,255,255,0.03);border-radius:4px;padding:6px;font-size:9px;color:var(--text-muted);font-family:'Inter',sans-serif;min-height:40px;">Descreva as armas, drogas ou objetos confiscados...</div>
+              </div>
+            </div>
+            <div style="font-size:10px;color:var(--text);font-weight:500;margin-bottom:8px;font-family:'Inter',sans-serif;">Selecione os Crimes:</div>
+            <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;background:#1a2540;border-radius:5px;padding:7px 10px;font-size:10px;font-family:'Inter',sans-serif;"><span style="color:var(--text-dim)">☐ Desobediência</span><span style="color:#f5c842">15 meses — $2,000</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:#1a2540;border-radius:5px;padding:7px 10px;font-size:10px;font-family:'Inter',sans-serif;"><span style="color:var(--text-dim)">☐ Porte de arma ilegal</span><span style="color:#f5c842">30 meses — $3,000</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:#1a2540;border-radius:5px;padding:7px 10px;font-size:10px;font-family:'Inter',sans-serif;"><span style="color:var(--text-dim)">☐ Corrida ilegal</span><span style="color:#f5c842">30 meses — $5,000</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:#1a2540;border-radius:5px;padding:7px 10px;font-size:10px;font-family:'Inter',sans-serif;"><span style="color:var(--text-dim)">☐ Roubo de Departamento</span><span style="color:#ef4444">35 meses — $10,000</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;font-family:'Inter',sans-serif;padding:8px 0;border-top:1px solid rgba(255,255,255,0.05);">
+              <span style="color:var(--text-dim)">Tempo Total de Prisão:</span><span style="color:#f87171;font-weight:700">0 meses</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;font-family:'Inter',sans-serif;padding-bottom:8px;">
+              <span style="color:var(--text-dim)">Multa Total:</span><span style="color:#f5c842;font-weight:700">$0</span>
+            </div>
+          </div>
+
+          <div class="steps-flow">
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(59,130,246,0.15);border:1px solid #3b82f6;color:#60a5fa">1</div><div class="flow-text"><h4>Confira o boletim vinculado e o suspeito</h4><p>O sistema já puxa as informações do boletim — confirme que o suspeito correto está selecionado</p></div></div>
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(245,200,66,0.15);border:1px solid #f5c842;color:#f5c842">2</div><div class="flow-text"><h4>Preencha os itens apreendidos</h4><p>Repita os itens da mochila fotografada no boletim — armas, drogas, objetos confiscados. Você pode complementar se necessário</p></div></div>
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#f87171">3</div><div class="flow-text"><h4>Selecione os crimes cometidos</h4><p>Marque todos os crimes do indivíduo — o sistema calcula automaticamente o tempo de prisão e a multa</p></div></div>
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(34,197,94,0.15);border:1px solid #22c55e;color:#4ade80">4</div><div class="flow-text"><h4>Confirme e processe a prisão</h4><p>Revise o tempo total e a multa antes de confirmar — após processado, o preso aparece em "Presos em Tempo Real"</p></div></div>
+          </div>
+
+          <div class="alert warn"><span class="alert-icon">⚖️</span><div><strong>Diminuição de pena:</strong> A redução do tempo de prisão ou da multa só é autorizada por <strong>SGT+ (Sargento ou superior)</strong>. Nunca altere penas sem autorização do superior hierárquico.</div></div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 7 — MULTAS DE TRÂNSITO ══ -->
+    <div class="module" id="mod6">
+      <div class="module-header" onclick="toggleMod(6)">
+        <div class="mod-num amber" id="num6" style="border-color:#f59e0b;color:#f59e0b">7</div>
+        <div class="mod-info"><h3>Multas de Trânsito</h3><p>Como aplicar multas a infratores de forma correta</p></div>
+        <span class="mod-tag base">Trânsito</span>
+        <span class="mod-arrow" id="arr6">&#8964;</span>
+      </div>
+      <div class="module-body" id="body6">
+        <div class="module-content">
+
+          <div class="mock-screen">
+            <div class="mock-topbar"><div class="mock-dot" style="background:#f59e0b"></div><div class="mock-dot" style="background:#2a3a5e"></div><span class="mock-topbar-title">MULTAS DE TRÂNSITO</span></div>
+            <div style="font-size:10px;color:var(--text-dim);margin-bottom:8px;font-family:'Inter',sans-serif;">Buscar Infrator (ID, Nome, CitizenID ou Placa)</div>
+            <div style="background:rgba(255,255,255,0.04);border-radius:5px;padding:7px 10px;font-size:10px;color:var(--text-muted);margin-bottom:10px;font-family:'Inter',sans-serif;">🔍 Digite o ID, nome, CitizenID ou Placa...</div>
+            <div style="font-size:10px;color:var(--text-dim);margin-bottom:6px;font-family:'Inter',sans-serif;">⚠ Selecione as Infrações</div>
+            <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;background:#1a2540;border-radius:5px;padding:7px 10px;font-size:10px;font-family:'Inter',sans-serif;"><span style="color:var(--text-dim)">☐ Excesso de velocidade</span><span style="color:#4ade80;font-weight:600">$700</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:#1a2540;border-radius:5px;padding:7px 10px;font-size:10px;font-family:'Inter',sans-serif;"><span style="color:var(--text-dim)">☐ Estacionado em local proibido</span><span style="color:#4ade80;font-weight:600">$300</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:#1a2540;border-radius:5px;padding:7px 10px;font-size:10px;font-family:'Inter',sans-serif;"><span style="color:var(--text-dim)">☐ Dirigir sem cinto de segurança</span><span style="color:#4ade80;font-weight:600">$200</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:#1a2540;border-radius:5px;padding:7px 10px;font-size:10px;font-family:'Inter',sans-serif;"><span style="color:var(--text-dim)">☐ Dirigir Alcoolizado</span><span style="color:#f87171;font-weight:600">$2,000</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:#1a2540;border-radius:5px;padding:7px 10px;font-size:10px;font-family:'Inter',sans-serif;"><span style="color:var(--text-dim)">☐ Alteração de Características do Veículo</span><span style="color:#4ade80;font-weight:600">$500</span></div>
+            </div>
+            <div style="background:#1e3a8a;border-radius:6px;padding:9px;text-align:center;font-size:10px;color:#93c5fd;font-family:'Inter',sans-serif;">✈ Aplicar Multa</div>
+            <div style="background:rgba(59,130,246,0.08);border-radius:6px;padding:8px 10px;margin-top:8px;font-size:9px;color:#93c5fd;font-family:'Inter',sans-serif;">ℹ As multas são registradas e devem ser pagas pelo jogador no banco. O jogador receberá uma notificação sobre cada multa aplicada.</div>
+          </div>
+
+          <p class="prose">A aba <strong>Multar</strong> permite aplicar multas de trânsito a infratores abordados. Siga o procedimento correto:</p>
+
+          <div class="steps-flow">
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(245,158,11,0.15);border:1px solid #f59e0b;color:#fcd34d">1</div><div class="flow-text"><h4>Realize o boletim primeiro</h4><p><strong>Obrigatório:</strong> antes de aplicar qualquer multa, você deve ter criado o boletim correspondente à infração</p></div></div>
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(59,130,246,0.15);border:1px solid #3b82f6;color:#60a5fa">2</div><div class="flow-text"><h4>Localize o infrator</h4><p>Busque pelo passaporte (ID), nome do personagem ou <strong>placa do veículo</strong> — confira sempre se a placa está correta antes de prosseguir</p></div></div>
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(245,200,66,0.15);border:1px solid #f5c842;color:#f5c842">3</div><div class="flow-text"><h4>Selecione as infrações cometidas</h4><p>Marque todas as infrações aplicáveis — o valor total é calculado automaticamente</p></div></div>
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#f87171">4</div><div class="flow-text"><h4>Tire a foto do veículo</h4><p>Fotografe o veículo mostrando claramente a <strong>placa e os danos (veículo avariado)</strong> — essa foto deve ser anexada ao boletim</p></div></div>
+            <div class="flow-step"><div class="flow-dot" style="background:rgba(34,197,94,0.15);border:1px solid #22c55e;color:#4ade80">5</div><div class="flow-text"><h4>Aplique a multa</h4><p>Clique em "Aplicar Multa" — o infrator recebe uma notificação automática e a multa fica registrada para pagamento no banco</p></div></div>
+          </div>
+
+          <div class="info-grid" style="margin-top:4px;">
+            <div class="info-card"><div class="ic-icon">💵</div><div class="ic-title">Excesso de velocidade</div><div class="ic-val" style="color:#4ade80">$700</div></div>
+            <div class="info-card"><div class="ic-icon">🅿️</div><div class="ic-title">Estac. proibido</div><div class="ic-val" style="color:#4ade80">$300</div></div>
+            <div class="info-card"><div class="ic-icon">🪑</div><div class="ic-title">Sem cinto</div><div class="ic-val" style="color:#4ade80">$200</div></div>
+            <div class="info-card"><div class="ic-icon">🍺</div><div class="ic-title">Alcoolizado</div><div class="ic-val" style="color:#f87171">$2,000</div></div>
+            <div class="info-card"><div class="ic-icon">🔧</div><div class="ic-title">Alteração de veículo</div><div class="ic-val" style="color:#4ade80">$500</div></div>
+          </div>
+
+          <div class="alert warn"><span class="alert-icon">📸</span><div><strong>Foto obrigatória:</strong> Ao multar por danos ao veículo ou infração de trânsito, tire a foto do carro mostrando a <strong>placa visível e os danos no veículo</strong>. Sem a foto, a multa pode ser contestada.</div></div>
+          <div class="alert danger" style="margin-top:8px;"><span class="alert-icon">🪪</span><div><strong>Confira sempre a placa!</strong> Multar o veículo errado é um erro grave — verifique a placa antes de buscar o infrator e antes de aplicar a multa.</div></div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 8 — CONSULTAS ══ -->
+    <div class="module" id="mod7">
+      <div class="module-header" onclick="toggleMod(7)">
+        <div class="mod-num blue" id="num7">8</div>
+        <div class="mod-info"><h3>Consultas</h3><p>Busque o histórico completo de qualquer cidadão no sistema</p></div>
+        <span class="mod-tag base">Investigação</span>
+        <span class="mod-arrow" id="arr7">&#8964;</span>
+      </div>
+      <div class="module-body" id="body7">
+        <div class="module-content">
+
+          <div class="mock-screen">
+            <div class="mock-topbar"><div class="mock-dot" style="background:#3b82f6"></div><div class="mock-dot" style="background:#2a3a5e"></div><span class="mock-topbar-title">SISTEMA DE CONSULTAS HARDLINE</span></div>
+            <div style="font-size:10px;color:var(--text-dim);margin-bottom:6px;font-family:'Inter',sans-serif;">Consultar Cidadão (Nome, ID ou CitizenID)</div>
+            <div style="display:flex;gap:8px;margin-bottom:16px;">
+              <div style="flex:1;background:rgba(255,255,255,0.04);border-radius:5px;padding:8px 10px;font-size:10px;color:var(--text-muted);font-family:'Inter',sans-serif;">🔍 Digite para buscar...</div>
+              <div style="background:#1e3a8a;border-radius:5px;padding:8px 14px;font-size:10px;color:#93c5fd;font-family:'Inter',sans-serif;">🔍 Consultar</div>
+            </div>
+            <div style="text-align:center;padding:20px;color:var(--text-muted);font-size:10px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;">SISTEMA DE CONSULTAS HARDLINE</div>
+          </div>
+
+          <p class="prose">A aba <strong>Consultas</strong> é a ferramenta de investigação do tablet — permite acessar o histórico completo de qualquer cidadão da cidade pelo nome, ID ou CitizenID.</p>
+
+          <p class="prose">Use <strong>antes de abordagens</strong> para checar antecedentes, ou <strong>durante investigações</strong> para cruzar informações sobre suspeitos.</p>
+
+          <div class="info-grid">
+            <div class="info-card"><div class="ic-icon">💸</div><div class="ic-title">Multas</div><div class="ic-desc">Todas as multas de trânsito e outras infrações aplicadas ao cidadão</div></div>
+            <div class="info-card"><div class="ic-icon">⚠️</div><div class="ic-title">Infrações</div><div class="ic-desc">Histórico de infrações cometidas — útil para avaliar reincidência</div></div>
+            <div class="info-card"><div class="ic-icon">🚗</div><div class="ic-title">Veículos Apreendidos</div><div class="ic-desc">Lista de veículos do cidadão que foram apreendidos pela PM</div></div>
+            <div class="info-card"><div class="ic-icon">🔒</div><div class="ic-title">Prisões</div><div class="ic-desc">Histórico de prisões — data, crime, tempo e multa de cada ocorrência</div></div>
+            <div class="info-card"><div class="ic-icon">📋</div><div class="ic-title">Boletins</div><div class="ic-desc">Todos os boletins de ocorrência onde o cidadão foi envolvido</div></div>
+            <div class="info-card"><div class="ic-icon">📁</div><div class="ic-title">E muito mais...</div><div class="ic-desc">O sistema exibe tudo que está registrado sobre aquele cidadão no banco de dados</div></div>
+          </div>
+
+          <div class="tips-list">
+            <div class="tip-item"><span class="tip-icon">🔍</span><span>Antes de qualquer abordagem ou perseguição, consulte o indivíduo — saber os antecedentes ajuda a agir com mais segurança e precisão</span></div>
+            <div class="tip-item"><span class="tip-icon">🚗</span><span>Consulte pela placa do veículo para saber se o proprietário tem pendências, veículos roubados ou apreendidos associados ao nome</span></div>
+            <div class="tip-item"><span class="tip-icon">📋</span><span>Use junto com os boletins: consulte o suspeito antes de criar o boletim para já ter o histórico completo em mãos na hora do relato</span></div>
+          </div>
+
+          <div class="alert info"><span class="alert-icon">ℹ️</span><div>O campo de busca aceita <strong>Nome do personagem</strong>, <strong>ID do sistema</strong> ou <strong>CitizenID</strong>. Digite qualquer um dos três para localizar o cidadão rapidamente.</div></div>
+          <div class="alert success" style="margin-top:8px;"><span class="alert-icon">⭐</span><div>Policiais que consultam o sistema antes de agir demonstram <strong>preparo e profissionalismo</strong>. Faça da consulta um hábito em todo atendimento.</div></div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /modules — FINAL MODULES -->
+
+    <!-- ══ 9 — CÓDIGO PENAL ══ -->
+    <div class="module" id="mod8">
+      <div class="module-header" onclick="toggleMod(8)">
+        <div class="mod-num gold" id="num8" style="border-color:#f5c842;color:#f5c842">9</div>
+        <div class="mod-info"><h3>Código Penal</h3><p>Consulte crimes, penas e infrações de trânsito vigentes</p></div>
+        <span class="mod-tag base">Referência</span>
+        <span class="mod-arrow" id="arr8">&#8964;</span>
+      </div>
+      <div class="module-body" id="body8">
+        <div class="module-content">
+
+          <!-- Mock code penal -->
+          <div class="mock-screen">
+            <div class="mock-topbar"><div class="mock-dot" style="background:#f5c842"></div><div class="mock-dot" style="background:#2a3a5e"></div><span class="mock-topbar-title">CÓDIGO PENAL — Consulta e Gestão de Leis</span><span style="margin-left:auto;background:rgba(255,255,255,0.04);border-radius:4px;padding:3px 8px;font-size:9px;color:var(--text-muted);font-family:'Inter',sans-serif;">🔍 Pesquisar artigo...</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <div style="font-size:10px;color:#f87171;font-weight:700;letter-spacing:1px;margin-bottom:6px;font-family:'Rajdhani',sans-serif;">🔴 CÓDIGO PENAL</div>
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Desobediência</div><div style="font-size:9px;color:var(--text-muted);margin-top:2px;font-family:'Inter',sans-serif;">⏱ 15 meses &nbsp;·&nbsp; <span style="color:#4ade80">$2,000</span></div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Porte de arma ilegal</div><div style="font-size:9px;color:var(--text-muted);margin-top:2px;font-family:'Inter',sans-serif;">⏱ 30 meses &nbsp;·&nbsp; <span style="color:#4ade80">$3,000</span></div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Corrida ilegal</div><div style="font-size:9px;color:var(--text-muted);margin-top:2px;font-family:'Inter',sans-serif;">⏱ 30 meses &nbsp;·&nbsp; <span style="color:#4ade80">$5,000</span></div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Roubo de Departamento</div><div style="font-size:9px;color:var(--text-muted);margin-top:2px;font-family:'Inter',sans-serif;">⏱ 35 meses &nbsp;·&nbsp; <span style="color:#f87171">$10,000</span></div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Venda de drogas</div><div style="font-size:9px;color:var(--text-muted);margin-top:2px;font-family:'Inter',sans-serif;">⏱ 25 meses &nbsp;·&nbsp; <span style="color:#f87171">$8,000</span></div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Dinheiro ilícito</div><div style="font-size:9px;color:var(--text-muted);margin-top:2px;font-family:'Inter',sans-serif;">⏱ 20 meses &nbsp;·&nbsp; <span style="color:#4ade80">$5,000</span></div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Roubo de veículo</div><div style="font-size:9px;color:var(--text-muted);margin-top:2px;font-family:'Inter',sans-serif;">⏱ 25 meses &nbsp;·&nbsp; <span style="color:#4ade80">$6,000</span></div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Roubo a Ammunition</div><div style="font-size:9px;color:var(--text-muted);margin-top:2px;font-family:'Inter',sans-serif;">⏱ 30 meses &nbsp;·&nbsp; <span style="color:#f87171">$7,000</span></div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Porte de Intorpecentes</div><div style="font-size:9px;color:var(--text-muted);margin-top:2px;font-family:'Inter',sans-serif;">⏱ 15 meses &nbsp;·&nbsp; <span style="color:#4ade80">$1,000</span></div></div>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:10px;color:#f5c842;font-weight:700;letter-spacing:1px;margin-bottom:6px;font-family:'Rajdhani',sans-serif;">🟡 CÓDIGO DE TRÂNSITO</div>
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Excesso de velocidade</div><div style="font-size:9px;color:#4ade80;margin-top:2px;font-family:'Inter',sans-serif;">$700</div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Estacionado em local proibido</div><div style="font-size:9px;color:#4ade80;margin-top:2px;font-family:'Inter',sans-serif;">$300</div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Dirigir sem cinto de segurança</div><div style="font-size:9px;color:#4ade80;margin-top:2px;font-family:'Inter',sans-serif;">$200</div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Dirigir Alcoolizado</div><div style="font-size:9px;color:#f87171;margin-top:2px;font-family:'Inter',sans-serif;">$2,000</div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Alteração de Características do Veículo</div><div style="font-size:9px;color:#4ade80;margin-top:2px;font-family:'Inter',sans-serif;">$500</div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Veículo com placa adulterada</div><div style="font-size:9px;color:#4ade80;margin-top:2px;font-family:'Inter',sans-serif;">$500</div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Veículo com débitos vencidos</div><div style="font-size:9px;color:#4ade80;margin-top:2px;font-family:'Inter',sans-serif;">$500</div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Veículo Danificado para Trafegar</div><div style="font-size:9px;color:#4ade80;margin-top:2px;font-family:'Inter',sans-serif;">$500</div></div>
+                  <div style="background:#1a2540;border-radius:5px;padding:8px 10px;"><div style="font-size:10px;color:var(--text);font-family:'Inter',sans-serif;">Dirigir na Contra Mão</div><div style="font-size:9px;color:#4ade80;margin-top:2px;font-family:'Inter',sans-serif;">$300</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="prose">A aba <strong>Código Penal</strong> é sua referência legal dentro do tablet. Ela está dividida em duas seções que você deve conhecer de cabeça:</p>
+
+          <div class="two-col">
+            <div class="info-card" style="border-left:3px solid #f87171;">
+              <div class="ic-icon">🔴</div>
+              <div class="ic-title" style="color:#f87171;">Código Penal</div>
+              <div class="ic-desc">Crimes com tempo de prisão (em meses) e valor da multa correspondente — usados na tela de Processar Prisão</div>
+            </div>
+            <div class="info-card" style="border-left:3px solid #f5c842;">
+              <div class="ic-icon">🟡</div>
+              <div class="ic-title" style="color:#f5c842;">Código de Trânsito</div>
+              <div class="ic-desc">Infrações de trânsito com valor de multa — usadas na aba de Multar durante abordagens de veículos</div>
+            </div>
+          </div>
+
+          <div class="section-title">Crimes e Penas — Código Penal</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:16px;">
+            <div class="info-card"><div class="ic-title">Desobediência</div><div style="margin-top:6px;display:flex;gap:8px;"><span style="background:rgba(239,68,68,0.1);color:#f87171;border-radius:4px;padding:2px 8px;font-size:12px;">⏱ 15 meses</span><span style="background:rgba(34,197,94,0.1);color:#4ade80;border-radius:4px;padding:2px 8px;font-size:12px;">$2,000</span></div></div>
+            <div class="info-card"><div class="ic-title">Porte de arma ilegal</div><div style="margin-top:6px;display:flex;gap:8px;"><span style="background:rgba(239,68,68,0.1);color:#f87171;border-radius:4px;padding:2px 8px;font-size:12px;">⏱ 30 meses</span><span style="background:rgba(34,197,94,0.1);color:#4ade80;border-radius:4px;padding:2px 8px;font-size:12px;">$3,000</span></div></div>
+            <div class="info-card"><div class="ic-title">Corrida ilegal</div><div style="margin-top:6px;display:flex;gap:8px;"><span style="background:rgba(239,68,68,0.1);color:#f87171;border-radius:4px;padding:2px 8px;font-size:12px;">⏱ 30 meses</span><span style="background:rgba(34,197,94,0.1);color:#4ade80;border-radius:4px;padding:2px 8px;font-size:12px;">$5,000</span></div></div>
+            <div class="info-card"><div class="ic-title">Roubo de Departamento</div><div style="margin-top:6px;display:flex;gap:8px;"><span style="background:rgba(239,68,68,0.1);color:#f87171;border-radius:4px;padding:2px 8px;font-size:12px;">⏱ 35 meses</span><span style="background:rgba(239,68,68,0.1);color:#f87171;border-radius:4px;padding:2px 8px;font-size:12px;">$10,000</span></div></div>
+            <div class="info-card"><div class="ic-title">Venda de drogas</div><div style="margin-top:6px;display:flex;gap:8px;"><span style="background:rgba(239,68,68,0.1);color:#f87171;border-radius:4px;padding:2px 8px;font-size:12px;">⏱ 25 meses</span><span style="background:rgba(239,68,68,0.1);color:#f87171;border-radius:4px;padding:2px 8px;font-size:12px;">$8,000</span></div></div>
+            <div class="info-card"><div class="ic-title">Dinheiro ilícito</div><div style="margin-top:6px;display:flex;gap:8px;"><span style="background:rgba(239,68,68,0.1);color:#f87171;border-radius:4px;padding:2px 8px;font-size:12px;">⏱ 20 meses</span><span style="background:rgba(34,197,94,0.1);color:#4ade80;border-radius:4px;padding:2px 8px;font-size:12px;">$5,000</span></div></div>
+            <div class="info-card"><div class="ic-title">Roubo de veículo</div><div style="margin-top:6px;display:flex;gap:8px;"><span style="background:rgba(239,68,68,0.1);color:#f87171;border-radius:4px;padding:2px 8px;font-size:12px;">⏱ 25 meses</span><span style="background:rgba(34,197,94,0.1);color:#4ade80;border-radius:4px;padding:2px 8px;font-size:12px;">$6,000</span></div></div>
+            <div class="info-card"><div class="ic-title">Roubo a Ammunition</div><div style="margin-top:6px;display:flex;gap:8px;"><span style="background:rgba(239,68,68,0.1);color:#f87171;border-radius:4px;padding:2px 8px;font-size:12px;">⏱ 30 meses</span><span style="background:rgba(239,68,68,0.1);color:#f87171;border-radius:4px;padding:2px 8px;font-size:12px;">$7,000</span></div></div>
+            <div class="info-card"><div class="ic-title">Porte de Intorpecentes</div><div style="margin-top:6px;display:flex;gap:8px;"><span style="background:rgba(239,68,68,0.1);color:#f87171;border-radius:4px;padding:2px 8px;font-size:12px;">⏱ 15 meses</span><span style="background:rgba(34,197,94,0.1);color:#4ade80;border-radius:4px;padding:2px 8px;font-size:12px;">$1,000</span></div></div>
+          </div>
+
+          <div class="alert info"><span class="alert-icon">💡</span><div>Use o campo <strong>Pesquisar artigo</strong> no canto superior direito para localizar rapidamente um crime específico durante uma abordagem — é mais rápido do que rolar a lista inteira.</div></div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 10 — VEÍCULOS ══ -->
+    <div class="module" id="mod9">
+      <div class="module-header" onclick="toggleMod(9)">
+        <div class="mod-num green" id="num9">10</div>
+        <div class="mod-info"><h3>Veículos Apreendidos</h3><p>Gerencie apreensões e liberações de veículos</p></div>
+        <span class="mod-tag avang">Trânsito</span>
+        <span class="mod-arrow" id="arr9">&#8964;</span>
+      </div>
+      <div class="module-body" id="body9">
+        <div class="module-content">
+
+          <!-- Mock vehicles screen -->
+          <div class="mock-screen">
+            <div class="mock-topbar"><div class="mock-dot" style="background:#4ade80"></div><div class="mock-dot" style="background:#2a3a5e"></div><span class="mock-topbar-title">VEÍCULOS APREENDIDOS</span><span style="margin-left:auto;background:#7f1d1d;color:#f87171;font-size:9px;padding:3px 8px;border-radius:4px;font-family:'Inter',sans-serif;">+ Apreender Veículo</span></div>
+            <div style="background:#1a2540;border-radius:8px;padding:14px;max-width:320px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+                <div>
+                  <div style="font-size:12px;font-weight:700;color:var(--text);font-family:'Inter',sans-serif;">Panto</div>
+                  <div style="font-size:9px;color:#60a5fa;margin-top:1px;font-family:'Inter',sans-serif;">WDP93X7X</div>
+                </div>
+                <span style="background:#7f1d1d;color:#f87171;border-radius:4px;padding:2px 8px;font-size:9px;font-family:'Inter',sans-serif;">Apreendido</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+                <div style="font-size:9px;color:var(--text-muted);font-family:'Inter',sans-serif;">👤 Rian Mcqueen</div>
+                <div style="font-size:9px;color:#f5c842;font-family:'Inter',sans-serif;">⏱ Liberado</div>
+                <div style="font-size:9px;color:#4ade80;font-family:'Inter',sans-serif;">$ $0</div>
+                <div style="font-size:9px;color:var(--text-muted);font-family:'Inter',sans-serif;">Apreendido</div>
+              </div>
+              <div style="font-size:9px;color:var(--text-muted);font-family:'Inter',sans-serif;margin-bottom:8px;">Por: Polícia</div>
+              <div style="background:#14532d;border-radius:5px;padding:7px;text-align:center;font-size:10px;color:#4ade80;font-family:'Inter',sans-serif;">🔓 Liberar Veículo</div>
+            </div>
+          </div>
+
+          <p class="prose">A aba <strong>Veículos</strong> centraliza o controle de todos os veículos apreendidos pela corporação. Cada card mostra as informações completas do veículo retido.</p>
+
+          <div class="info-grid">
+            <div class="info-card"><div class="ic-icon">🚗</div><div class="ic-title">Modelo do Veículo</div><div class="ic-desc">Nome do modelo (ex: Panto) e a placa de identificação em azul logo abaixo</div></div>
+            <div class="info-card"><div class="ic-icon">👤</div><div class="ic-title">Proprietário</div><div class="ic-desc">Nome do dono do veículo registrado no sistema da cidade</div></div>
+            <div class="info-card"><div class="ic-icon">💰</div><div class="ic-title">Valor / Taxa</div><div class="ic-desc">Valor cobrado para liberação do veículo (pode ser $0 dependendo do caso)</div></div>
+            <div class="info-card"><div class="ic-icon">🔴</div><div class="ic-title">Status</div><div class="ic-desc"><strong style="color:#f87171">Apreendido</strong> = retido pela PM &nbsp;·&nbsp; <strong style="color:#f5c842">Liberado</strong> = aguardando retirada</div></div>
+          </div>
+
+          <div class="two-col">
+            <div class="info-card" style="border-left:3px solid #f87171;">
+              <div class="ic-icon">🔒</div>
+              <div class="ic-title" style="color:#f87171;">Apreender Veículo</div>
+              <div class="ic-desc">Clique em "+ Apreender Veículo" no canto superior direito. Informe a placa e os dados do veículo para registrar a apreensão no sistema</div>
+            </div>
+            <div class="info-card" style="border-left:3px solid #4ade80;">
+              <div class="ic-icon">🔓</div>
+              <div class="ic-title" style="color:#4ade80;">Liberar Veículo</div>
+              <div class="ic-desc">Clique em "Liberar Veículo" no card correspondente — o proprietário é notificado e pode retirar o veículo</div>
+            </div>
+          </div>
+
+          <div class="alert warn"><span class="alert-icon">⚠️</span><div>Apreenda o veículo somente após confirmar que ele está vinculado a uma infração ou crime registrado em boletim. <strong>Nunca apreenda sem fundamentação legal</strong>.</div></div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 11 — ÁREA VERMELHA ══ -->
+    <div class="module" id="mod10">
+      <div class="module-header" onclick="toggleMod(10)">
+        <div class="mod-num red" id="num10">11</div>
+        <div class="mod-info"><h3>Área Vermelha</h3><p>Criação de zonas de bloqueio no mapa — acesso restrito</p></div>
+        <span class="mod-tag obrig">Restrito</span>
+        <span class="mod-arrow" id="arr10">&#8964;</span>
+      </div>
+      <div class="module-body" id="body10">
+        <div class="module-content">
+
+          <!-- Mock área vermelha -->
+          <div class="mock-screen">
+            <div class="mock-topbar"><div class="mock-dot" style="background:#ef4444"></div><div class="mock-dot" style="background:#2a3a5e"></div><span class="mock-topbar-title">⚠ ÁREA VERMELHA — Criar zonas de bloqueio no mapa</span></div>
+            <div style="font-size:11px;color:var(--text);font-weight:500;margin-bottom:8px;font-family:'Inter',sans-serif;">Criar Nova Zona</div>
+            <div style="font-size:10px;color:var(--text-dim);margin-bottom:6px;font-family:'Inter',sans-serif;">Raio da Área</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-size:9px;color:var(--text-muted);font-family:'Inter',sans-serif;">50m</span>
+              <div style="flex:1;height:4px;background:#1a2540;border-radius:2px;margin:0 8px;position:relative;"><div style="position:absolute;left:10%;top:0;width:4%;height:100%;background:#ef4444;border-radius:50%;"></div><div style="position:absolute;left:0;top:0;width:14%;height:100%;background:rgba(239,68,68,0.3);border-radius:2px;"></div></div>
+              <span style="font-size:9px;color:#60a5fa;font-weight:600;font-family:'Inter',sans-serif;">100m</span>
+              <span style="font-size:9px;color:var(--text-muted);font-family:'Inter',sans-serif;margin-left:8px;">500m</span>
+            </div>
+            <div style="font-size:10px;color:var(--text-dim);margin:10px 0 4px;font-family:'Inter',sans-serif;">Mensagem de Aviso</div>
+            <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:6px;padding:10px;font-size:10px;color:var(--text-muted);font-family:'Inter',sans-serif;min-height:50px;margin-bottom:8px;">Ex: Operação policial em andamento. Área bloqueada para civis. Mantenha distância.</div>
+            <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:6px;padding:10px;margin-bottom:8px;">
+              <div style="font-size:10px;color:#f87171;font-weight:600;margin-bottom:3px;font-family:'Rajdhani',sans-serif;">📻 DEPARTAMENTO DE POLÍCIA — ÁREA VERMELHA</div>
+              <div style="font-size:9px;color:var(--text-muted);font-family:'Inter',sans-serif;">Sua mensagem aparecerá aqui...</div>
+            </div>
+            <div style="background:rgba(239,68,68,0.15);border-radius:6px;padding:9px;text-align:center;font-size:10px;color:#f87171;font-family:'Inter',sans-serif;">📍 Criar Área Vermelha</div>
+          </div>
+
+          <p class="prose">A <strong>Área Vermelha</strong> é a última aba do tablet e uma das mais poderosas — permite criar zonas de bloqueio no mapa que afetam todos os jogadores da cidade. <strong>Use com responsabilidade.</strong></p>
+
+          <div class="alert danger"><span class="alert-icon">🔒</span><div><strong>Acesso restrito por patente.</strong> Nem todo oficial tem acesso a esta aba. O desbloqueio ocorre conforme você progride na carreira e recebe autorização do alto comando.</div></div>
+
+          <div class="section-title" style="margin-top:16px;">Como criar uma Área Vermelha</div>
+
+          <div class="steps-flow">
+            <div class="flow-step">
+              <div class="flow-dot" style="background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#f87171">1</div>
+              <div class="flow-text">
+                <h4>Defina o raio da zona</h4>
+                <p>Use o slider para escolher o raio de bloqueio — de <strong>50 metros</strong> (área pequena, ex: uma esquina) a <strong>500 metros</strong> (área ampla, ex: bairro inteiro). A zona é criada centrada na sua posição atual no mapa.</p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:rgba(245,200,66,0.15);border:1px solid #f5c842;color:#f5c842">2</div>
+              <div class="flow-text">
+                <h4>Escreva a mensagem de aviso</h4>
+                <p>Digite o motivo da área vermelha no campo de texto. <strong>Não coloque "DEPARTAMENTO DE POLÍCIA — ÁREA VERMELHA" no início</strong> — esse cabeçalho é adicionado automaticamente pelo sistema.</p>
+                <p style="margin-top:6px;"><strong>Escreva apenas o texto em si.</strong> Exemplo: <em style="color:#fcd34d">"Operação policial em andamento. Área bloqueada para civis. Mantenha distância."</em></p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:rgba(34,197,94,0.15);border:1px solid #22c55e;color:#4ade80">3</div>
+              <div class="flow-text">
+                <h4>Clique em "Criar Área Vermelha"</h4>
+                <p>Um círculo vermelho aparece no mapa para <strong>todos os jogadores</strong>. A mensagem é enviada como <strong>notificação global</strong> na cidade inteira simultaneamente.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-card"><div class="ic-icon">🗺️</div><div class="ic-title">Círculo no Mapa</div><div class="ic-desc">A zona vermelha aparece visivelmente no mapa de todos os jogadores da cidade</div></div>
+            <div class="info-card"><div class="ic-icon">📢</div><div class="ic-title">Notificação Global</div><div class="ic-desc">Todos os jogadores recebem a mensagem de aviso instantaneamente, sem exceção</div></div>
+            <div class="info-card"><div class="ic-icon">📍</div><div class="ic-title">Múltiplas Zonas</div><div class="ic-desc">É possível criar mais de uma zona ativa simultaneamente em locais diferentes</div></div>
+            <div class="info-card"><div class="ic-icon">🗑️</div><div class="ic-title">Remover Zona</div><div class="ic-desc">Clique no botão de lixeira na zona específica para removê-la após o encerramento da operação</div></div>
+          </div>
+
+          <div class="tips-list">
+            <div class="tip-item"><span class="tip-icon">✅</span><span>Use em operações de grande porte: perseguições, tiroteios, bloqueios de via, operações contra tráfico ou cercos táticos</span></div>
+            <div class="tip-item"><span class="tip-icon">✅</span><span>A Área Vermelha serve para que civis <strong>não se aproximem e não coloquem suas vidas em risco</strong> durante operações policiais ativas</span></div>
+            <div class="tip-item"><span class="tip-icon">⚠️</span><span>Remova a zona assim que a operação terminar — deixar áreas vermelhas ativas desnecessariamente atrapalha os civis e pode ser punido</span></div>
+            <div class="tip-item"><span class="tip-icon">⚠️</span><span>Não abuse da ferramenta para brincadeiras — o uso indevido é passível de sanção pelo alto comando</span></div>
+          </div>
+
+          <div class="alert success"><span class="alert-icon">⭐</span><div>Parabéns! Você concluiu o <strong>Curso do Tablet Hardline RP</strong>. Agora você está preparado para usar todas as ferramentas do departamento com profissionalismo. Bom serviço, oficial!</div></div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /modules -->
+</main>
+
+<footer class="footer">
+  <div class="footer-logo">HARDLINE RP</div>
+  <p>Polícia Militar · 1º Batalhão de Polícia · Curso do Tablet v1.0</p>
+</footer>
+
+<script>
+  const TOTAL = 11;
+  const opened = Array(TOTAL).fill(false);
+
+  function toggleMod(i) {
+    const body = document.getElementById('body' + i);
+    const mod  = document.getElementById('mod'  + i);
+    const arr  = document.getElementById('arr'  + i);
+    const num  = document.getElementById('num'  + i);
+    const isOpen = body.classList.contains('open');
+    if (isOpen) {
+      body.classList.remove('open'); mod.classList.remove('active');
+      arr.style.transform = ''; arr.style.color = '';
+    } else {
+      body.classList.add('open'); mod.classList.add('active');
+      arr.style.transform = 'rotate(180deg)'; arr.style.color = '#f5c842';
+      num.classList.add('done'); opened[i] = true;
+      document.getElementById('pl' + i).classList.add('done');
+      updateProgress();
+    }
+  }
+
+  function openModule(i) {
+    if (!document.getElementById('body'+i).classList.contains('open')) toggleMod(i);
+    setTimeout(() => document.getElementById('mod'+i).scrollIntoView({behavior:'smooth',block:'start'}), 50);
+  }
+
+  function updateProgress() {
+    document.getElementById('progFill').style.width = (opened.filter(Boolean).length / TOTAL * 100) + '%';
+  }
+
+  window.addEventListener('load', () => { setTimeout(() => toggleMod(0), 400); });
+</script>
+</body>
+</html>
